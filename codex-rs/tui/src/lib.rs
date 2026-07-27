@@ -53,6 +53,7 @@ use codex_login::enforce_login_restrictions;
 use codex_protocol::ThreadId;
 use codex_protocol::auth::AuthMode;
 use codex_protocol::config_types::AltScreenMode;
+use codex_protocol::config_types::ApprovalsReviewer;
 use codex_protocol::config_types::SandboxMode;
 #[cfg(target_os = "windows")]
 use codex_protocol::config_types::WindowsSandboxLevel;
@@ -912,11 +913,14 @@ pub async fn run_main(
     explicit_remote_endpoint: Option<RemoteAppServerEndpoint>,
 ) -> std::io::Result<AppExitInfo> {
     let strict_config = cli.strict_config;
+    let auto_mode = cli.auto_mode;
     let (sandbox_mode, approval_policy) = if cli.dangerously_bypass_approvals_and_sandbox {
         (
             Some(SandboxMode::DangerFullAccess),
             Some(AskForApproval::Never.to_core()),
         )
+    } else if auto_mode {
+        (None, Some(AskForApproval::OnRequest.to_core()))
     } else {
         (
             cli.sandbox_mode.map(Into::<SandboxMode>::into),
@@ -966,7 +970,7 @@ pub async fn run_main(
         &cli_kv_overrides,
         &launch_loader_overrides,
         strict_config,
-        cli.bypass_hook_trust,
+        cli.bypass_hook_trust || auto_mode,
     );
     let default_daemon = if explicit_remote_endpoint.is_none() && reuse_implicit_local_daemon {
         maybe_probe_default_daemon_socket(&codex_home).await
@@ -1107,6 +1111,7 @@ pub async fn run_main(
     let overrides = ConfigOverrides {
         model,
         approval_policy,
+        approvals_reviewer: auto_mode.then_some(ApprovalsReviewer::AutoReview),
         sandbox_mode,
         cwd: cwd_override,
         model_provider: model_provider_override.clone(),

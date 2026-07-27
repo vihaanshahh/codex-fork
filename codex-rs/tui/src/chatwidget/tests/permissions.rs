@@ -254,7 +254,7 @@ async fn profile_permissions_selection_emits_auto_review_mode_event() {
             approval_policy: Some(AskForApproval::OnRequest),
             approvals_reviewer: Some(ApprovalsReviewer::AutoReview),
             display_label,
-        }) if profile_id == ":workspace" && display_label == "Approve for me"
+        }) if profile_id == ":workspace" && display_label == "Auto mode"
     ));
 }
 
@@ -826,7 +826,7 @@ async fn permissions_selection_history_snapshot_full_access_to_default() {
     chat.open_permissions_popup();
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     chat.handle_key_event(KeyEvent::from(KeyCode::Up));
-    if popup.contains("Approve for me") {
+    if popup.contains("Auto mode") {
         chat.handle_key_event(KeyEvent::from(KeyCode::Up));
     }
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
@@ -894,8 +894,8 @@ async fn permissions_selection_hides_auto_review_when_feature_disabled() {
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        !popup.contains("Approve for me"),
-        "expected Approve for me to stay hidden until the feature is enabled: {popup}"
+        !popup.contains("Auto mode"),
+        "expected Auto mode to stay hidden until the feature is enabled: {popup}"
     );
 }
 
@@ -924,8 +924,8 @@ async fn permissions_selection_hides_auto_review_when_feature_disabled_even_if_a
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        !popup.contains("Approve for me"),
-        "expected Approve for me to stay hidden when the feature is disabled: {popup}"
+        !popup.contains("Auto mode"),
+        "expected Auto mode to stay hidden when the feature is disabled: {popup}"
     );
 }
 
@@ -969,8 +969,8 @@ async fn permissions_selection_marks_auto_review_current_after_session_configure
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        popup.contains("Approve for me (current)"),
-        "expected Approve for me to be current after SessionConfigured sync: {popup}"
+        popup.contains("Auto mode (current)"),
+        "expected Auto mode to be current after SessionConfigured sync: {popup}"
     );
 }
 
@@ -1018,8 +1018,8 @@ async fn permissions_selection_marks_auto_review_current_with_custom_workspace_w
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        popup.contains("Approve for me (current)"),
-        "expected Approve for me to be current even with custom workspace-write details: {popup}"
+        popup.contains("Auto mode (current)"),
+        "expected Auto mode to be current even with custom workspace-write details: {popup}"
     );
 }
 
@@ -1053,7 +1053,7 @@ async fn permissions_selection_can_disable_auto_review() {
             event,
             AppEvent::UpdateApprovalsReviewer(ApprovalsReviewer::User)
         )),
-        "expected selecting Ask for approval from Approve for me to switch back to manual approval review: {events:?}"
+        "expected selecting Ask for approval from Auto mode to switch back to manual approval review: {events:?}"
     );
     assert!(
         !events
@@ -1097,8 +1097,8 @@ async fn permissions_selection_sends_approvals_reviewer_in_override_turn_context
     assert!(
         popup
             .lines()
-            .any(|line| line.contains("Approve for me") && line.contains('›')),
-        "expected one Down from Ask for approval to select Approve for me: {popup}"
+            .any(|line| line.contains("Auto mode") && line.contains('›')),
+        "expected one Down from Ask for approval to select Auto mode: {popup}"
     );
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
 

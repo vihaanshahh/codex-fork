@@ -1928,6 +1928,8 @@ async fn run_debug_prompt_input_command(
 
     let approval_policy = if shared.dangerously_bypass_approvals_and_sandbox {
         Some(AskForApproval::Never)
+    } else if interactive.auto_mode {
+        Some(AskForApproval::OnRequest)
     } else {
         interactive.approval_policy.map(Into::into)
     };
@@ -1939,6 +1941,9 @@ async fn run_debug_prompt_input_command(
     let overrides = ConfigOverrides {
         model: shared.model,
         approval_policy,
+        approvals_reviewer: interactive
+            .auto_mode
+            .then_some(codex_protocol::config_types::ApprovalsReviewer::AutoReview),
         sandbox_mode,
         cwd: shared.cwd,
         codex_self_exe: arg0_paths.codex_self_exe,
@@ -2459,6 +2464,7 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
         shared,
         strict_config,
         approval_policy,
+        auto_mode,
         web_search,
         prompt,
         config_overrides,
@@ -2469,6 +2475,9 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
         .apply_subcommand_overrides(shared.into_inner());
     if let Some(approval) = approval_policy {
         interactive.approval_policy = Some(approval);
+    }
+    if auto_mode {
+        interactive.auto_mode = true;
     }
     if web_search {
         interactive.web_search = true;

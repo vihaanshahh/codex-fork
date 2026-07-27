@@ -526,6 +526,8 @@ fn config_overrides_from_interactive(
 ) -> ConfigOverrides {
     let approval_policy = if interactive.dangerously_bypass_approvals_and_sandbox {
         Some(AskForApproval::Never)
+    } else if interactive.auto_mode {
+        Some(AskForApproval::OnRequest)
     } else {
         interactive.approval_policy.map(Into::into)
     };
@@ -537,6 +539,9 @@ fn config_overrides_from_interactive(
     ConfigOverrides {
         model: interactive.model.clone(),
         approval_policy,
+        approvals_reviewer: interactive
+            .auto_mode
+            .then_some(codex_protocol::config_types::ApprovalsReviewer::AutoReview),
         sandbox_mode,
         cwd: interactive.cwd.clone(),
         model_provider: interactive
@@ -3282,6 +3287,19 @@ mod tests {
         assert_eq!(
             overrides.main_execve_wrapper_exe,
             arg0_paths.main_execve_wrapper_exe
+        );
+    }
+
+    #[test]
+    fn config_overrides_from_interactive_enables_auto_mode() {
+        let interactive = TuiCli::parse_from(["codex", "--auto"]);
+        let overrides =
+            config_overrides_from_interactive(&interactive, &Arg0DispatchPaths::default());
+
+        assert_eq!(overrides.approval_policy, Some(AskForApproval::OnRequest));
+        assert_eq!(
+            overrides.approvals_reviewer,
+            Some(codex_protocol::config_types::ApprovalsReviewer::AutoReview)
         );
     }
 

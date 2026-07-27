@@ -363,8 +363,8 @@ struct AutoReviewMode {
     active_permission_profile: ActivePermissionProfile,
 }
 
-/// Enabling the Auto-review experiment in the TUI should also switch the
-/// current `/permissions` settings to the matching Auto-review mode. Users
+/// Enabling Auto mode in the TUI should also switch the current `/permissions`
+/// settings to the matching configuration. Users
 /// can still change `/permissions` afterward; this just assumes that opting into
 /// the experiment means they want Auto-review enabled immediately.
 fn auto_review_mode() -> AutoReviewMode {

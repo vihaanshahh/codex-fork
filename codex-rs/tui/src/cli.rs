@@ -61,6 +61,14 @@ pub struct Cli {
     #[arg(long = "ask-for-approval", short = 'a')]
     pub approval_policy: Option<ApprovalModeCliArg>,
 
+    /// Let Codex automatically approve actions its safety reviewer classifies as safe.
+    #[arg(
+        long = "auto",
+        conflicts_with = "approval_policy",
+        default_value_t = false
+    )]
+    pub auto_mode: bool,
+
     /// Enable live web search. When enabled, the native Responses `web_search` tool is available to the model (no per‑call approval).
     #[arg(long = "search", default_value_t = false)]
     pub web_search: bool,
@@ -134,6 +142,27 @@ impl FromArgMatches for TuiSharedCliOptions {
 
 fn mark_tui_args(cmd: clap::Command) -> clap::Command {
     cmd.mut_arg("dangerously_bypass_approvals_and_sandbox", |arg| {
-        arg.conflicts_with("approval_policy")
+        arg.conflicts_with_all(["approval_policy", "auto_mode"])
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    #[test]
+    fn auto_mode_is_a_distinct_approval_mode() {
+        let cli = Cli::try_parse_from(["codex", "--auto"]).expect("parse auto mode");
+
+        assert!(cli.auto_mode);
+        assert!(cli.approval_policy.is_none());
+    }
+
+    #[test]
+    fn auto_mode_conflicts_with_manual_approval_policy() {
+        let result = Cli::try_parse_from(["codex", "--auto", "--ask-for-approval", "never"]);
+
+        assert!(result.is_err());
+    }
 }

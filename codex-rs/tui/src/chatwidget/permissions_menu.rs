@@ -97,7 +97,7 @@ impl ChatWidget {
         approvals_reviewer: ApprovalsReviewer,
     ) -> SelectionItem {
         let label = match (preset.id, approvals_reviewer) {
-            ("auto", ApprovalsReviewer::AutoReview) => APPROVE_FOR_ME_LABEL,
+            ("auto", ApprovalsReviewer::AutoReview) => AUTO_MODE_LABEL,
             ("auto", ApprovalsReviewer::User) => ASK_FOR_APPROVAL_LABEL,
             _ => preset.label,
         };
